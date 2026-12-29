@@ -3,8 +3,10 @@ package config
 import (
 	"encoding/json"
 	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 type Config struct {
@@ -17,7 +19,7 @@ func getConfigPath() (string, error) {
 		return "", err
 	}
 	configDir := filepath.Join(home, ".config", "dnsaudit")
-	
+
 	if err := os.MkdirAll(configDir, 0755); err != nil {
 		return "", err
 	}
@@ -72,4 +74,22 @@ func Save(apiKey string) error {
 
 	fmt.Printf("API Key saved to %s\n", configPath)
 	return nil
+}
+
+// BaseURL returns the API base URL from DNSAUDIT_BASE_URL, or fallback when it is not set.
+// The API key goes in every request, so plain http is only accepted for a local host.
+func BaseURL(fallback string) (string, error) {
+	raw := strings.TrimRight(strings.TrimSpace(os.Getenv("DNSAUDIT_BASE_URL")), "/")
+	if raw == "" {
+		return fallback, nil
+	}
+	u, err := url.Parse(raw)
+	if err == nil && u.Hostname() != "" {
+		host := u.Hostname()
+		local := host == "localhost" || host == "127.0.0.1" || host == "::1"
+		if u.Scheme == "https" || (u.Scheme == "http" && local) {
+			return raw, nil
+		}
+	}
+	return "", fmt.Errorf("invalid DNSAUDIT_BASE_URL %q, use an https URL, for example %s", raw, fallback)
 }

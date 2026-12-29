@@ -43,6 +43,16 @@ Every API request requires a valid DNSAudit API key. You can authenticate in one
    dnsaudit configure
    ```
 
+### API base URL
+
+The CLI uses `https://dnsaudit.io/api`. To point it somewhere else, set `DNSAUDIT_BASE_URL`:
+
+```bash
+export DNSAUDIT_BASE_URL="https://dnsaudit.io/api"
+```
+
+Only `https` URLs are accepted, except for a local host, because the API key goes in every request.
+
 ---
 
 ## Commands & Usage

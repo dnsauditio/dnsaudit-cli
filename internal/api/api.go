@@ -9,16 +9,19 @@ import (
 	"time"
 )
 
-const BaseURL = "https://dnsaudit.io/api"
+// DefaultBaseURL is used when DNSAUDIT_BASE_URL is not set.
+const DefaultBaseURL = "https://dnsaudit.io/api"
 
 type Client struct {
 	APIKey     string
+	BaseURL    string
 	HTTPClient *http.Client
 }
 
-func NewClient(apiKey string) *Client {
+func NewClient(apiKey, baseURL string) *Client {
 	return &Client{
-		APIKey: apiKey,
+		APIKey:  apiKey,
+		BaseURL: baseURL,
 		HTTPClient: &http.Client{
 			Timeout: 120 * time.Second,
 		},
@@ -88,7 +91,7 @@ func (c *Client) DoRequest(req *http.Request) ([]byte, error) {
 }
 
 func (c *Client) Scan(domain string) ([]byte, error) {
-	reqURL := fmt.Sprintf("%s/v1/scan?domain=%s", BaseURL, url.QueryEscape(domain))
+	reqURL := fmt.Sprintf("%s/v1/scan?domain=%s", c.BaseURL, url.QueryEscape(domain))
 	req, err := http.NewRequest("GET", reqURL, nil)
 	if err != nil {
 		return nil, err
@@ -97,7 +100,7 @@ func (c *Client) Scan(domain string) ([]byte, error) {
 }
 
 func (c *Client) ExportJSON(domain string) ([]byte, error) {
-	reqURL := fmt.Sprintf("%s/export/json/%s", BaseURL, url.QueryEscape(domain))
+	reqURL := fmt.Sprintf("%s/export/json/%s", c.BaseURL, url.QueryEscape(domain))
 	req, err := http.NewRequest("GET", reqURL, nil)
 	if err != nil {
 		return nil, err
@@ -106,7 +109,7 @@ func (c *Client) ExportJSON(domain string) ([]byte, error) {
 }
 
 func (c *Client) ExportPDF(domain string) ([]byte, error) {
-	reqURL := fmt.Sprintf("%s/export/pdf/%s?format=detailed", BaseURL, url.QueryEscape(domain))
+	reqURL := fmt.Sprintf("%s/export/pdf/%s?format=detailed", c.BaseURL, url.QueryEscape(domain))
 	req, err := http.NewRequest("GET", reqURL, nil)
 	if err != nil {
 		return nil, err
@@ -115,7 +118,7 @@ func (c *Client) ExportPDF(domain string) ([]byte, error) {
 }
 
 func (c *Client) History(limit int) ([]byte, error) {
-	reqURL := fmt.Sprintf("%s/v1/scan-history?limit=%d", BaseURL, limit)
+	reqURL := fmt.Sprintf("%s/v1/scan-history?limit=%d", c.BaseURL, limit)
 	req, err := http.NewRequest("GET", reqURL, nil)
 	if err != nil {
 		return nil, err
@@ -124,7 +127,7 @@ func (c *Client) History(limit int) ([]byte, error) {
 }
 
 func (c *Client) ClearCache(domain string) error {
-	reqURL := fmt.Sprintf("%s/v1/cache/clear/%s", BaseURL, url.PathEscape(domain))
+	reqURL := fmt.Sprintf("%s/v1/cache/clear/%s", c.BaseURL, url.PathEscape(domain))
 	req, err := http.NewRequest("POST", reqURL, nil)
 	if err != nil {
 		return err
