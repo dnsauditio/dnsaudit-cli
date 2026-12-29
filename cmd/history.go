@@ -6,7 +6,6 @@ import (
 	"os"
 	"text/tabwriter"
 
-	"github.com/dnsaudit/cli/internal/api"
 	"github.com/dnsaudit/cli/internal/config"
 	"github.com/spf13/cobra"
 )
@@ -23,7 +22,7 @@ var historyCmd = &cobra.Command{
 			os.Exit(1)
 		}
 
-		client := api.NewClient(apiKey)
+		client := newAPIClient(apiKey)
 		
 		if !jsonOut {
 			fmt.Println("[*] Fetching scan history...")

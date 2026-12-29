@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/dnsaudit/cli/internal/api"
 	"github.com/dnsaudit/cli/internal/config"
 	"github.com/spf13/cobra"
 )
@@ -34,7 +33,7 @@ var exportCmd = &cobra.Command{
 			os.Exit(1)
 		}
 
-		client := api.NewClient(apiKey)
+		client := newAPIClient(apiKey)
 		
 		fmt.Printf("[*] Exporting %s report for %s...\n", format, domain)
 

@@ -6,7 +6,6 @@ import (
 	"os"
 	"strings"
 
-	"github.com/dnsaudit/cli/internal/api"
 	"github.com/dnsaudit/cli/internal/config"
 	"github.com/spf13/cobra"
 )
@@ -40,7 +39,7 @@ var scanCmd = &cobra.Command{
 			os.Exit(1)
 		}
 
-		client := api.NewClient(apiKey)
+		client := newAPIClient(apiKey)
 
 		if NoCache {
 			_ = client.ClearCache(domain) // Silent request to clear cache
